@@ -1,0 +1,21 @@
+# Environnements virtuels
+.code_env/
+.venv/
+venv/
+
+# Secrets : ne jamais commiter le vrai .env
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Éditeurs / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
