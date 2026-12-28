@@ -1,0 +1,3 @@
+# Les scripts shell exécutés dans les conteneurs Linux doivent garder des fins de ligne LF
+# (avec CRLF Windows, bash échoue avec "$'\r': command not found").
+*.sh text eol=lf

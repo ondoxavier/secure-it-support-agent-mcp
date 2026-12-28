@@ -161,7 +161,7 @@ Avant tout appel à `create_ticket`, le graphe LangGraph **se met en pause** (`i
 ## 8. Feuille de route
 
 - [x] Phase 0 : spécification (ce document)
-- [ ] Phase 1 : base PostgreSQL, données fictives, rôles SQL
+- [x] Phase 1 : base PostgreSQL, données fictives, rôles SQL
 - [ ] Phase 2 : serveur MCP et ses 3 outils, tests unitaires
 - [ ] Phase 3 : tests avec un client MCP existant (MCP Inspector)
 - [ ] Phase 4 : agent LangGraph et évaluation des 20 scénarios

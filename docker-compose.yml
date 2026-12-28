@@ -1,0 +1,25 @@
+# Phase 1 : uniquement PostgreSQL. Le serveur MCP et l'agent seront ajoutés en phase 7.
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: support-it-postgres
+    # POSTGRES_USER / POSTGRES_PASSWORD / POSTGRES_DB et les mots de passe des rôles
+    # applicatifs sont lus depuis .env (jamais écrits en dur ici).
+    env_file: .env
+    ports:
+      # Exposé uniquement sur la machine locale (127.0.0.1), pas sur le réseau.
+      # 5433 côté hôte car un PostgreSQL Windows occupe déjà 5432.
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Les scripts de ce dossier sont exécutés par ordre alphabétique,
+      # UNIQUEMENT au premier démarrage (quand le volume pgdata est vide).
+      - ./src/database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

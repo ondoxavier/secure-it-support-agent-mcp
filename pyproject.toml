@@ -1,0 +1,13 @@
+[project]
+name = "secure-it-support-agent-mcp"
+version = "0.1.0"
+description = "Agent de support IT outillé par un serveur MCP, contrôlé et sécurisé"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+    "integration: nécessite PostgreSQL (docker compose up -d postgres)",
+]
