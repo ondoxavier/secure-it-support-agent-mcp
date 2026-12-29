@@ -115,6 +115,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Serveur MCP du support IT")
     parser.add_argument("--transport", choices=["stdio", "streamable-http"], default="stdio")
     args = parser.parse_args()
+    sys.stderr.reconfigure(encoding="utf-8")  # accents lisibles dans les consoles Windows
     logging.basicConfig(stream=sys.stderr, level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     mcp.run(transport=args.transport)
 
