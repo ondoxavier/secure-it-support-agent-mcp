@@ -31,7 +31,9 @@ class Settings(BaseSettings):
     approval_token_ttl_seconds: int = 600
 
     # Serveur MCP
-    mcp_server_url: str = "http://localhost:8000/mcp"
+    mcp_server_url: str = "http://localhost:8000/mcp"  # utilisé par l'agent (client)
+    mcp_host: str = "127.0.0.1"  # adresse d'écoute du serveur en mode HTTP
+    mcp_port: int = 8000
 
 
 settings = Settings()
