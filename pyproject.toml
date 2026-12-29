@@ -9,6 +9,10 @@ pythonpath = ["."]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+# Les évaluations appellent l'API Gemini (quota, coût) : exclues par défaut.
+# Les lancer explicitement avec : pytest -m evaluation
+addopts = "-m 'not evaluation'"
 markers = [
     "integration: nécessite PostgreSQL (docker compose up -d postgres)",
+    "evaluation: appelle le vrai LLM (GOOGLE_API_KEY requise)",
 ]

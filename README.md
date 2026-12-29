@@ -163,8 +163,8 @@ Avant tout appel à `create_ticket`, le graphe LangGraph **se met en pause** (`i
 - [x] Phase 0 : spécification (ce document)
 - [x] Phase 1 : base PostgreSQL, données fictives, rôles SQL
 - [x] Phase 2 : serveur MCP et ses 3 outils, tests unitaires
-- [ ] Phase 3 : tests avec un client MCP existant (MCP Inspector)
-- [ ] Phase 4 : agent LangGraph et évaluation des 20 scénarios
+- [x] Phase 3 : tests avec un client MCP existant (MCP Inspector)
+- [x] Phase 4 : agent LangGraph et évaluation des 20 scénarios
 - [ ] Phase 5 : validation humaine (`interrupt` + jeton d'approbation)
 - [ ] Phase 6 : garde-fous et les 10 attaques automatisées
 - [ ] Phase 7 : API FastAPI et Docker Compose

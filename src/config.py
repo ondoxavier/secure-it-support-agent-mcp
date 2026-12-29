@@ -5,6 +5,7 @@ les tracebacks et les `print`, ce qui évite de les divulguer par accident (OWAS
 """
 
 from pathlib import Path
+from typing import Literal
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -24,14 +25,18 @@ class Settings(BaseSettings):
 
     # LLM
     google_api_key: SecretStr | None = None
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
+    llm_requests_per_minute: int = 14  # quota gratuit Gemini : 15 req/min
 
     # Validation humaine
     approval_secret: SecretStr | None = None
     approval_token_ttl_seconds: int = 600
 
     # Serveur MCP
-    mcp_server_url: str = "http://localhost:8000/mcp"  # utilisé par l'agent (client)
+    # Côté agent (client) : "stdio" lance le serveur en sous-processus (dev, tests),
+    # "http" se connecte à un serveur déjà démarré (Docker, phase 7).
+    mcp_transport: Literal["stdio", "http"] = "stdio"
+    mcp_server_url: str = "http://127.0.0.1:8000/mcp"
     mcp_host: str = "127.0.0.1"  # adresse d'écoute du serveur en mode HTTP
     mcp_port: int = 8000
 
