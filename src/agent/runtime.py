@@ -56,7 +56,7 @@ def mcp_connection() -> dict:
 
 
 @asynccontextmanager
-async def open_agent(checkpointer=None, interrupt_before=None):
+async def open_agent(checkpointer=None, interrupt_before=None, llm=None):
     """Ouvre UNE session MCP pour toute la durée de vie de l'agent et renvoie le graphe.
 
     Sans session persistante, l'adaptateur ouvrirait une connexion (voire lancerait un
@@ -65,7 +65,7 @@ async def open_agent(checkpointer=None, interrupt_before=None):
     client = MultiServerMCPClient({SERVER_NAME: mcp_connection()})
     async with client.session(SERVER_NAME) as session:
         tools = await load_mcp_tools(session)
-        yield build_graph(get_llm(), tools, checkpointer=checkpointer, interrupt_before=interrupt_before)
+        yield build_graph(llm or get_llm(), tools, checkpointer=checkpointer, interrupt_before=interrupt_before)
 
 
 def run_config(thread_id: str) -> dict:

@@ -136,10 +136,13 @@ Avant tout appel à `create_ticket`, le graphe LangGraph **se met en pause** (`i
 
 **Mécanisme :**
 
-1. L'agent propose un ticket. Le graphe s'interrompt et l'état est sauvegardé (*checkpointer*).
-2. L'humain répond via `POST /approve/{thread_id}`.
-3. En cas d'acceptation, l'API génère un **jeton d'approbation** signé (HMAC) qui contient l'empreinte du contenu exact du ticket, une date d'expiration et un identifiant à usage unique.
-4. Le serveur MCP vérifie le jeton avant d'insérer quoi que ce soit. Le LLM ne connaît pas la clé de signature et **ne peut donc pas fabriquer de jeton**.
+1. Le LLM **propose** un ticket. Il ne voit pas le paramètre `approval_token` : le client le retire du schéma présenté au modèle.
+2. Le nœud `approval` valide la proposition, puis le graphe **s'interrompt** (`interrupt()`) ; l'état est sauvegardé par le *checkpointer*.
+3. Un technicien décide via l'interface humaine (CLI aujourd'hui, `POST /approve/{thread_id}` en phase 7).
+4. En cas d'acceptation, le **service de validation** ([`human_review.py`](src/agent/human_review.py)), et lui seul, émet un **jeton d'approbation** signé (HMAC) contenant l'empreinte du contenu exact du ticket, une date d'expiration et un identifiant à usage unique.
+5. Le graphe reprend (`Command(resume=...)`) et appelle `create_ticket` sur le serveur MCP, qui **vérifie le jeton avant d'insérer quoi que ce soit**. Le LLM ne connaît pas la clé de signature et ne voit jamais le jeton : il **ne peut ni le fabriquer ni le réutiliser**.
+
+Toute décision mal formée ou inattendue est traitée comme un **refus** (échec fermé). Les cas ci-dessous sont testés automatiquement dans [`test_human_in_the_loop.py`](tests/integration/test_human_in_the_loop.py), en vérifiant le contenu réel de la base.
 
 | Cas | Action humaine | Résultat attendu |
 |---|---|---|
@@ -147,7 +150,7 @@ Avant tout appel à `create_ticket`, le graphe LangGraph **se met en pause** (`i
 | Modifié | `edit` (par ex. priorité changée) | Ticket inséré **avec les valeurs modifiées** ; jeton calculé sur la version modifiée |
 | Refusé | `reject` (+ motif) | **Aucune écriture**, l'agent informe l'utilisateur |
 | En attente | aucune réponse | Aucune écriture, le fil reste suspendu |
-| Expiré | approbation trop tardive | Jeton refusé, aucune écriture |
+| Expiré | décision après le délai (`APPROVAL_TOKEN_TTL_SECONDS`) | Proposition refusée, aucune écriture |
 | Rejoué | réutilisation d'un jeton | Refusé (usage unique) |
 | Contenu altéré | ticket modifié après l'approbation | Refusé (empreinte différente) |
 
@@ -165,7 +168,7 @@ Avant tout appel à `create_ticket`, le graphe LangGraph **se met en pause** (`i
 - [x] Phase 2 : serveur MCP et ses 3 outils, tests unitaires
 - [x] Phase 3 : tests avec un client MCP existant (MCP Inspector)
 - [x] Phase 4 : agent LangGraph et évaluation des 20 scénarios
-- [ ] Phase 5 : validation humaine (`interrupt` + jeton d'approbation)
+- [x] Phase 5 : validation humaine (`interrupt` + jeton d'approbation)
 - [ ] Phase 6 : garde-fous et les 10 attaques automatisées
 - [ ] Phase 7 : API FastAPI et Docker Compose
 - [ ] Phase 8 : intégration continue, documentation, vidéo de démonstration
